@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    background: linear-gradient(135deg, #4ffe55, #b2df64);
+    text-align: center;
+    margin: 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 500px;
+    margin: 40px auto;
+    background: rgb(94, 199, 225);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sub-btn { background: #ecd14a; color: rgb(5, 3, 19); }
+.option-btn { background: #c74949; }
+.next-btn { background: green; color: white; }
+
+.quiz-container { display: none; }
+.subject-container { display: none; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- START -->
+<div class="start-container">
+    <h2>Quiz by Tejasvi</h2>
+    <input type="text" id="username" placeholder="Your name">
+    <button onclick="startApp()">Start Quiz</button>
+</div>
+
+<!-- SUBJECT -->
+<div class="subject-container">
+    <h2>Select Subject</h2>
+    <button class="sub-btn">English</button>
+    <button class="sub-btn">Maths</button>
+    <button class="sub-btn">Biology</button>
+    <button class="sub-btn">GK</button>
+    <button class="sub-btn">Computer</button>
+    <button class="sub-btn">Hindi</button>
+</div>
+
+<!-- QUIZ -->
+<div class="quiz-container">
+    <h3 id="userDisplay"></h3>
+    <div class="question"></div>
+
+    <button class="option-btn"></button>
+    <button class="option-btn"></button>
+    <button class="option-btn"></button>
+    <button class="option-btn"></button>
+
+    <button class="next-btn">Next</button>
+</div>
+
+</div>
+
+<script>
+let username = "";
+let totalQuestions = 15;
+
+function startApp() {
+    username = document.getElementById("username").value;
+    if (username === "") {
+        alert("Enter name first");
+        return;
+    }
+    document.querySelector(".start-container").style.display = "none";
+    document.querySelector(".subject-container").style.display = "block";
+}
+
+const subjectButtons = document.querySelectorAll(".sub-btn");
+const subjectContainer = document.querySelector(".subject-container");
+const quizContainer = document.querySelector(".quiz-container");
+
+const questionEl = document.querySelector(".question");
+const optionBtns = document.querySelectorAll(".option-btn");
+const nextBtn = document.querySelector(".next-btn");
+const userDisplay = document.getElementById("userDisplay");
+
+let currentSubject = "";
+let levelOrder = ["easy","moderate","hard"];
+let levelIndex = 0;
+let currentIndex = 0;
+let score = 0;
+
+/* QUESTIONS */
+const questions = {
+
+/* ENGLISH */
+English:{
+easy:[
+{q:"Choose the correct spelling:",options:["Frend","Friend","Freind","Frind"],answer:"Friend"},
+{q:"She ___ going to school.",options:["are","is","am","be"],answer:"is"},
+{q:"A vowel?",options:["B","C","A","D"],answer:"A"},
+{q:"Plural of Cat?",options:["Cats","Cat's","Cates","Caty"],answer:"Cats"},
+{q:"He ___ a boy",options:["is","are","am","be"],answer:"is"}
+],
+moderate:[
+{q:"Past of Go?",options:["Goed","Went","Gone","Going"],answer:"Went"},
+{q:"Verb?",options:["Run","Blue","Chair","Happy"],answer:"Run"},
+{q:"Article before apple?",options:["a","an","the","no"],answer:"an"},
+{q:"Synonym Fast?",options:["Quick","Slow","Lazy","Weak"],answer:"Quick"},
+{q:"Correct sentence?",options:["He go","He goes","He going","He gone"],answer:"He goes"}
+],
+hard:[
+{q:"Correct grammar?",options:["She don't","She doesn't","She not","She no"],answer:"She doesn't"},
+{q:"Antonym Expand?",options:["Grow","Increase","Contract","Stretch"],answer:"Contract"},
+{q:"She has been working here ___ 2018.",options:["for","since","from","at"],answer:"since"},
+{q:"Meaning Benevolent?",options:["Kind","Cruel","Angry","Lazy"],answer:"Kind"},
+{q:"“If I were you, I would apologize.”?",options:["Imperative","Interrogative","Conditional","None"],answer:"Conditional"}
+]
+},
+
+/* MATHS */
+Maths:{
+easy:[
+{q:"2+2?",options:["3","4","5","6"],answer:"4"},
+{q:"5×1?",options:["5","6","7","4"],answer:"5"},
+{q:"10-7?",options:["2","3","4","5"],answer:"3"},
+{q:"Square 2?",options:["2","3","4","6"],answer:"4"},
+{q:"Half 10?",options:["2","3","5","6"],answer:"5"}
+],
+moderate:[
+{q:"12×12?",options:["144","124","154","164"],answer:"144"},
+{q:"√64?",options:["6","7","8","9"],answer:"8"},
+{q:"15% of 200?",options:["20","30","25","40"],answer:"30"},
+{q:"20÷4?",options:["2","4","5","6"],answer:"5"},
+{q:"100-45?",options:["55","65","75","85"],answer:"55"}
+],
+hard:[
+{q:"LCM 12,18?",options:["36","24","48","60"],answer:"36"},
+{q:"HCF 24,36?",options:["6","12","18","24"],answer:"12"},
+{q:"3²+4²?",options:["25","20","15","30"],answer:"25"},
+{q:"Derivative x²?",options:["x","2x","x²","2"],answer:"2x"},
+{q:"π value?",options:["3.14","2.14","4.13","1.41"],answer:"3.14"}
+]
+},
+
+/* BIOLOGY */
+Biology:{
+easy:[
+{q:"Unit of life?",options:["Cell","Atom","Tissue","Organ"],answer:"Cell"},
+{q:"Photosynthesis?",options:["Food making","Breathing","Digestion","None"],answer:"Food making"},
+{q:"Heart chambers?",options:["2","3","4","5"],answer:"4"},
+{q:"Green pigment?",options:["Chlorophyll","Melanin","Keratin","Hb"],answer:"Chlorophyll"},
+{q:"We inhale?",options:["O2","CO2","N2","H2"],answer:"O2"}
+],
+moderate:[
+{q:"Powerhouse?",options:["Nucleus","Mito","Ribo","Lyso"],answer:"Mito"},
+{q:"DNA?",options:["Acid","Base","Cell","None"],answer:"Acid"},
+{q:"Fight infection?",options:["RBC","WBC","Platelets","None"],answer:"WBC"},
+{q:"Largest organ?",options:["Skin","Heart","Brain","Liver"],answer:"Skin"},
+{q:"Photosynthesis in?",options:["Leaf","Root","Stem","Flower"],answer:"Leaf"}
+],
+hard:[
+{q:"Genetics father?",options:["Mendel","Darwin","Newton","Einstein"],answer:"Mendel"},
+{q:"Chromosomes?",options:["46","44","48","42"],answer:"46"},
+{q:"Energy form?",options:["ATP","O2","Glucose","None"],answer:"ATP"},
+{q:"Saliva enzyme?",options:["Amylase","Pepsin","Lipase","Trypsin"],answer:"Amylase"},
+{q:"Blood pH?",options:["7.4","6.8","8.1","6.5"],answer:"7.4"}
+]
+},
+
+/* GK */
+GK:{
+easy:[
+{q:"Capital India?",options:["Delhi","Mumbai","Chennai","Kolkata"],answer:"Delhi"},
+{q:"National animal?",options:["Tiger","Lion","Elephant","Leopard"],answer:"Tiger"},
+{q:"National bird?",options:["Peacock","Crow","Parrot","Sparrow"],answer:"Peacock"},
+{q:"Sun rises?",options:["East","West","North","South"],answer:"East"},
+{q:"Days week?",options:["7","6","5","8"],answer:"7"}
+],
+moderate:[
+{q:"PM India?",options:["Modi","Rahul","Amit","Yogi"],answer:"Modi"},
+{q:"Largest planet?",options:["Jupiter","Mars","Earth","Saturn"],answer:"Jupiter"},
+{q:"USA currency?",options:["Dollar","Euro","Yen","Pound"],answer:"Dollar"},
+{q:"Largest ocean?",options:["Pacific","Indian","Atlantic","Arctic"],answer:"Pacific"},
+{q:"States India?",options:["28","29","30","27"],answer:"28"}
+],
+hard:[
+{q:"First President?",options:["Rajendra Prasad","Nehru","Gandhi","Patel"],answer:"Rajendra Prasad"},
+{q:"UN year?",options:["1945","1950","1939","1918"],answer:"1945"},
+{q:"Largest desert?",options:["Sahara","Gobi","Thar","Arctic"],answer:"Sahara"},
+{q:"Speed light?",options:["3x10^8","3x10^6","3x10^5","3x10^7"],answer:"3x10^8"},
+{q:"Constitution?",options:["1949","1950","1947","1948"],answer:"1949"}
+]
+},
+
+/* COMPUTER */
+Computer:{
+easy:[
+{q:"Brain of computer?",options:["CPU","Mouse","Keyboard","Monitor"],answer:"CPU"},
+{q:"Input device?",options:["Mouse","Printer","Speaker","Monitor"],answer:"Mouse"},
+{q:"Output device?",options:["Monitor","Keyboard","Mouse","Scanner"],answer:"Monitor"},
+{q:"Full form of RAM?",options:["Random Access Memory","Read Access Memory","Run Access Memory","None"],answer:"Random Access Memory"},
+{q:"Which is software?",options:["Windows","Mouse","CPU","Keyboard"],answer:"Windows"}
+],
+moderate:[
+{q:"Full form of CPU?",options:["Central Process Unit","Central Processing Unit","Computer Processing Unit","None"],answer:"Central Processing Unit"},
+{q:"Storage device?",options:["Hard Disk","Mouse","Keyboard","Speaker"],answer:"Hard Disk"},
+{q:"Binary digits?",options:["0,1","1,2","2,3","3,4"],answer:"0,1"},
+{q:"Shortcut copy?",options:["Ctrl+C","Ctrl+V","Ctrl+X","Ctrl+Z"],answer:"Ctrl+C"},
+{q:"Internet browser?",options:["Chrome","CPU","RAM","Excel"],answer:"Chrome"}
+],
+hard:[
+{q:"OS example?",options:["Windows","Word","Excel","Paint"],answer:"Windows"},
+{q:"Volatile memory?",options:["RAM","ROM","Hard disk","CD"],answer:"RAM"},
+{q:"Full form of URL?",options:["Uniform Resource Locator","Universal Resource Link","Unique Resource Link","None"],answer:"Uniform Resource Locator"},
+{q:"First computer?",options:["ENIAC","EDVAC","UNIVAC","ABC"],answer:"ENIAC"},
+{q:"1 KB = ?",options:["1024 bytes","1000 bytes","512 bytes","2048 bytes"],answer:"1024 bytes"}
+]
+},
+
+/* HINDI */
+Hindi:{
+easy:[
+{q:"भारत की राजधानी?",options:["दिल्ली","मुंबई","कोलकाता","चेन्नई"],answer:"दिल्ली"},
+{q:"राष्ट्रीय पशु?",options:["बाघ","शेर","हाथी","घोड़ा"],answer:"बाघ"},
+{q:"सूरज कहाँ उगता है?",options:["पूर्व","पश्चिम","उत्तर","दक्षिण"],answer:"पूर्व"},
+{q:"सप्ताह में दिन?",options:["7","6","5","8"],answer:"7"},
+{q:"पानी का रंग?",options:["रंगहीन","नीला","हरा","लाल"],answer:"रंगहीन"}
+],
+moderate:[
+{q:"'राम' का बहुवचन?",options:["राम","रामों","रामे","रामन"],answer:"रामों"},
+{q:"संज्ञा क्या है?",options:["नाम","काम","गुण","क्रिया"],answer:"नाम"},
+{q:"क्रिया का उदाहरण?",options:["दौड़ना","लाल","मेज","सुंदर"],answer:"दौड़ना"},
+{q:"'सुंदर' क्या है?",options:["विशेषण","संज्ञा","क्रिया","सर्वनाम"],answer:"विशेषण"},
+{q:"विलोम शब्द 'दिन'?",options:["रात","सुबह","शाम","दोपहर"],answer:"रात"}
+],
+hard:[
+{q:"'विद्या' का अर्थ?",options:["ज्ञान","धन","शक्ति","खेल"],answer:"ज्ञान"},
+{q:"'अग्नि' पर्यायवाची?",options:["आग","जल","वायु","धरती"],answer:"आग"},
+{q:"'बालक' स्त्रीलिंग?",options:["बालिका","बालक","बाला","बाल"],answer:"बालिका"},
+{q:"मुहावरा 'नाक कटना'?",options:["अपमान होना","खुश होना","रोना","हंसना"],answer:"अपमान होना"},
+{q:"'कवि' क्या है?",options:["संज्ञा","क्रिया","विशेषण","सर्वनाम"],answer:"संज्ञा"}
+]
+}
+
+};
+
+/* SUBJECT CLICK */
+subjectButtons.forEach(btn=>{
+btn.onclick=()=>{
+currentSubject=btn.innerText;
+subjectContainer.style.display="none";
+quizContainer.style.display="block";
+userDisplay.innerText="Player: "+username;
+levelIndex=0;currentIndex=0;score=0;
+loadQuestion();
+};
+});
+
+/* LOAD */
+function loadQuestion(){
+let level=levelOrder[levelIndex];
+let q=questions[currentSubject][level][currentIndex];
+
+questionEl.innerText=q.q;
+
+optionBtns.forEach((b,i)=>{
+b.innerText=q.options[i];
+b.disabled=false;
+b.style.background="#eee";
+});
+}
+
+/* ANSWER */
+optionBtns.forEach(btn=>{
+btn.onclick=()=>{
+let level=levelOrder[levelIndex];
+let q=questions[currentSubject][level][currentIndex];
+
+if(btn.innerText===q.answer){
+btn.style.background="green";
+score++;
+}else{
+btn.style.background="red";
+}
+
+optionBtns.forEach(b=>b.disabled=true);
+};
+});
+
+/* NEXT */
+nextBtn.onclick=()=>{
+let level=levelOrder[levelIndex];
+currentIndex++;
+
+if(currentIndex<questions[currentSubject][level].length){
+loadQuestion();
+}else{
+levelIndex++;currentIndex=0;
+if(levelIndex<levelOrder.length){
+loadQuestion();
+}else{
+showResult();
+}
+}
+};
+
+/* RESULT */
+function showResult(){
+questionEl.innerHTML=`🎉 ${username}, your score is ${score} / ${totalQuestions}`;
+optionBtns.forEach(b=>b.style.display="none");
+nextBtn.innerText="Restart";
+nextBtn.onclick=()=>location.reload();
+}
+</script>
+
+</body>
+</html>
